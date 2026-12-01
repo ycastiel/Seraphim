@@ -1,0 +1,28 @@
+# Dependências usadas no projeto e cachê
+node_modules/
+.vite/
+
+# Arquivos de compilação reconstruíveis
+/application/dist/
+/backend/dist/
+/frontend/dist/
+/shared/dist/
+/database/dist/
+# Generated do prisma, também reconstruível
+/database/prisma/generated
+
+# Arquivos persistentes e temporários do storage
+/database/storage/
+
+# Variáveis e segredos
+.env
+
+# Logs, registros e arquivos da aplicação
+*.log
+*.csv
+*.xlsx
+
+# Documentação 'Handoff' para planejamento da construção do projeto
+docs/Metas/HANDOFF.md
+
+

@@ -1,0 +1,13 @@
+{
+  "name": "seraphim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sistema de Acompanhamento de Produtividade",
+  "workspaces": [
+    "application",
+    "backend",
+    "database",
+    "frontend",
+    "shared"
+  ]
+}
