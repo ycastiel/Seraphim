@@ -1,16 +1,39 @@
 {
-    "name": "@seraphim/database",
-    "version": "0.1.0",
-    "private": true,
-    "type": "module",
-    "dependencies": {
-        "@prisma/adapter-pg": "7.10.1",
-        "@prisma/client": "7.10.1",
-        "dotenv": "18.0.10",
-        "pg": "8.23.1"
-    },
-    "devDependencies": {
-        "@types/pg": "8.23.1",
-        "prisma": "7.10.1"
+  "name": "@seraphim/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/prisma/client/Client.d.ts",
+      "import": "./dist/prisma/client/Client.js"
     }
+  },
+  "scripts": {
+    "prisma:validate": "prisma validate --config prisma/prisma.config.ts",
+    "postprisma:validate": "npm run prisma:format",
+    "prisma:format": "prisma format --config prisma/prisma.config.ts",
+    "prisma:generate": "prisma generate --config prisma/prisma.config.ts",
+    "prisma:migrate": "prisma migrate dev --config prisma/prisma.config.ts",
+    "postprisma:migrate": "npm run prisma:generate",
+    "prisma:migrate:create": "prisma migrate dev --config prisma/prisma.config.ts --create-only",
+    "prisma:migrate:prod": "prisma migrate deploy --config prisma/prisma.config.ts",
+    "postprisma:migrate:prod": "npm run prisma:generate",
+    "prisma:status": "prisma migrate status --config prisma/prisma.config.ts",
+    "prisma:studio": "prisma studio --config prisma/prisma.config.ts",
+    "prisma:reset": "node prisma/seeds/VerificarAmbiente.mjs && prisma migrate reset --config prisma/prisma.config.ts --force && npm run prisma:generate && npm run prisma:seed:demo",
+    "prisma:seed:demo": "node prisma/seeds/VerificarAmbiente.mjs && tsx --env-file=../.env prisma/seeds/seedDemo.ts",
+    "typecheck": "tsc -p ../application/config/tsconfig.database.json --noEmit",
+    "build": "tsc -p ../application/config/tsconfig.database.json"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "dotenv": "18.0.10",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "prisma": "7.10.1"
+  }
 }

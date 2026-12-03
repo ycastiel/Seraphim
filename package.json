@@ -10,6 +10,22 @@
     "frontend",
     "shared"
   ],
+
+  "scripts": {
+    "prisma:validate": "npm run prisma:validate -w @seraphim/database --",
+    "prisma:format": "npm run prisma:format -w @seraphim/database --",
+    "prisma:generate": "npm run prisma:generate -w @seraphim/database --",
+    "prisma:migrate": "npm run prisma:migrate -w @seraphim/database --",
+    "prisma:migrate:create": "npm run prisma:migrate:create -w @seraphim/database --",
+    "prisma:migrate:prod": "npm run prisma:migrate:prod -w @seraphim/database --",
+    "prisma:reset": "npm run prisma:reset -w @seraphim/database --",
+    "prisma:seed:demo": "npm run prisma:seed:demo -w @seraphim/database --",
+    "prisma:status": "npm run prisma:status -w @seraphim/database --",
+    "prisma:studio": "npm run prisma:studio -w @seraphim/database --",
+    "build:database": "npm run build -w @seraphim/database",
+    "typecheck:database": "npm run typecheck -w @seraphim/database"
+  },
+
   "devDependencies": {
     "@types/node": "24.19.4",
     "tsx": "4.23.15",

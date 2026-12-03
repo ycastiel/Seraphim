@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "../../database",
+    "outDir": "../../database/dist",
+    "noEmit": false,
+    "declaration": true,
+    "sourceMap": true
+  },
+  "include": [
+    "../../database/config/**/*.ts",
+    "../../database/prisma/client/**/*.ts",
+    "../../database/prisma/generated/**/*.ts"
+  ],
+  "exclude": [
+    "../../database/dist",
+    "../../node_modules",
+    "../../database/node_modules"
+  ]
+}

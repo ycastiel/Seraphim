@@ -1,0 +1,37 @@
+# ADR 000 — Arquitetura, organização e versionamento
+
+**Data:** 01/12/2026  
+**Status:** Aceito (arquitetura e organização); práticas de integração propostas.
+
+## Contexto
+O Seraphim é um protótipo de acompanhamento de produtividade do desarquivamento. O desafio prevê duas semanas, 50–100 registros fictícios e entrega de código, manutenção e demonstração. A arquitetura deve favorecer compreensão, manutenção e testes, sem infraestrutura desproporcional.
+
+## Alternativas
+- Monólito sem modularização: implantação simples, mas responsabilidades podem ficar acopladas.
+- Microsserviços: autonomia de implantação, mas custo de comunicação, observabilidade e infraestrutura injustificado no cenário atual.
+- Monólito modular em monorepo: separação lógica, versionamento coordenado e execução integrada.
+
+## Decisão
+Adotar monólito modular em monorepo com npm workspaces. Não confundir workspace com serviço independente. As fronteiras são internas e o frontend comunica-se com a API por HTTP.
+
+| Workspace | Responsabilidade |
+|---|---|
+| `application` | Inicialização e build integrado |
+| `backend` | API, validação, regras de negócio e automações |
+| `database` | Schema, migrations, seeds e acesso à persistência |
+| `frontend` | Interface, recursos e consultas via API |
+| `shared` | Contratos e tipos independentes do servidor |
+
+Dependências: application → backend; backend → database e shared; frontend → shared. O build do frontend será coordenado por application. Não importar Prisma no navegador. Um lockfile na raiz; cada workspace declara as dependências que utiliza. Diretórios seguem a organização existente, com módulos por domínio quando necessário.
+
+## Configuração TypeScript
+A configuração central reside em `application/config/tsconfig.json`; a raiz apenas a estende. A configuração de compilação da database reside em `application/config/tsconfig.database.json`, com saída em `database/dist`. Scripts das workspaces apontam explicitamente para a configuração correspondente; o build integrado será coordenado pela application. As configurações de servidor e frontend serão introduzidas quando necessárias. Não manter tsconfig redundante na database. Validação no ambiente do desenvolvedor pendente.
+
+## Versionamento
+Git e GitHub; primeiro commit e push confirmados pelo desenvolvedor. Versionar código, migrations, lockfile e documentação. Não versionar segredos, dados reais, dependências ou artefatos gerados. Proposta: commits semânticos por etapa, branches de trabalho e PRs para mudanças relevantes. Confirmar os nomes das branches no repositório atual (o ZIP inicial apontava para `producao`). Não presumir branch `main`.
+
+## Consequências
+Menor custo de instalação e depuração; alterações compartilhadas rastreáveis. Exige disciplina de dependências e fronteiras para evitar acoplamento. Escala inicialmente por simplificação e não por distribuição. Reavaliar separação física apenas diante de necessidade comprovada.
+
+## Evidências e limites
+`npm pkg get name --workspaces` confirmou cinco workspaces; primeiro commit/push relatados. A inicialização e build integrado ainda não foram testados. O documento norteador e as regras de IA ainda devem ser conciliados com o plano.
