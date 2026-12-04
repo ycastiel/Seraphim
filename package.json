@@ -23,7 +23,8 @@
     "prisma:status": "npm run prisma:status -w @seraphim/database --",
     "prisma:studio": "npm run prisma:studio -w @seraphim/database --",
     "build:database": "npm run build -w @seraphim/database",
-    "typecheck:database": "npm run typecheck -w @seraphim/database"
+    "typecheck:database": "npm run typecheck -w @seraphim/database",
+    "test:database": "npm run test:integridade -w @seraphim/database"
   },
 
   "devDependencies": {

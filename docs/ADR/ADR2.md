@@ -1,7 +1,7 @@
 # ADR 002 — Banco de dados, ORM e modelagem relacional
 
 **Data:** 01/12/2026  
-**Status:** PostgreSQL e Prisma aceitos; primeiro schema estrutural proposto para validação; modelagem operacional pendente.
+**Status:** PostgreSQL e Prisma aceitos; primeiro schema estrutural aplicado segundo confirmação do desenvolvedor; modelagem operacional pendente.
 
 ## Contexto
 A apresentação do desafio prevê 50–100 registros fictícios com falhas propositais. Esse volume não exige infraestrutura de banco de dados de alta capacidade. Dados reais e uso em produção estão fora do exercício.
@@ -30,7 +30,7 @@ Prisma ORM 7.10.1, com CLI, client e adaptador na mesma versão. Alternativas: S
 
 ![DER estrutural — Usuario e Sessao](../Imagens/DER-Estrutural.svg)
 
-O schema inicial define `Usuario` e `Sessao`; nenhuma migration foi confirmada. Uma conta pode ter zero ou muitas sessões; cada sessão pertence a uma conta. `Usuario` é a conta de acesso, não o colaborador cuja produtividade será analisada.
+O schema inicial define `Usuario` e `Sessao`; a migration inicial foi aplicada segundo confirmação do desenvolvedor em 03/12/2026. Uma conta pode ter zero ou muitas sessões; cada sessão pertence a uma conta. `Usuario` é a conta de acesso, não o colaborador cuja produtividade será analisada.
 
 - UUID nativo do PostgreSQL (`@db.Uuid`); `uuid()` é gerado pelo Prisma, não um default SQL do servidor.
 - Email e hash de refresh token únicos; o serviço deverá normalizar emails antes de persistir e buscar. A unicidade padrão não garante equivalência entre maiúsculas e minúsculas.
@@ -53,7 +53,13 @@ Validar schema, gerar migration com `--create-only`, revisar SQL, aplicar, gerar
 Positivas: expansão futura, utilização concorrente, persistência centralizada e acesso tipado. Negativas: necessidade de servidor, credenciais, gestão de conexões e maior complexidade de distribuição. A decisão não autoriza uso em produção.
 
 ## Evidências e referências
-Instalação alinhada e `pg_isready` confirmados pelos logs de 01/12/2026. Credenciais, schema, geração, migrations e build não validados ainda.
+Instalação alinhada e `pg_isready` confirmados pelos logs de 01/12/2026. Schema, aplicação da migration, geração, status, typecheck e build confirmados pelo desenvolvedor em 03/12/2026; testes funcionais pendentes.
 - https://www.prisma.io/docs/orm/v7/reference/prisma-config-reference
 - https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/introduction
 - https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators
+
+## Complemento — Seeds e verificação da integridade (03/12/2026)
+
+A seed demonstrativa é restrita ao banco local `seraphim_dev`, sem dados reais. Contas fictícias com Argon2id (19 MiB, duas iterações, paralelismo 1; referência OWASP abaixo), senha configurável fora do Git, sem sessões artificiais. A biblioteca `argon2` é dependência de desenvolvimento da database; sua instalação e validação estão pendentes. A seed preserva contas existentes e não substitui o futuro serviço de autenticação. Testes estruturais usam o export público da database e transações revertidas; detalhes e evidências em [Meta2](../Metas/Meta2.md).
+
+- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html

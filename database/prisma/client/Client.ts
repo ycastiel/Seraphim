@@ -7,3 +7,8 @@ const adapter = new PrismaPg({
 });
 
 export const prisma = new PrismaClient({ adapter });
+
+// Tipo da transação interativa inferido da instância pública.
+export type Transacao = Parameters<
+    Parameters<typeof prisma.$transaction>[0]
+>[0];

@@ -1,6 +1,6 @@
 # Meta 1 — Planejamento e arquitetura
 
-**Atualização:** 01/12/2026  
+**Atualização:** 03/12/2026  
 **Estado:** parcialmente concluída; fundação autorizada em princípio, requisitos oficiais complementares pendentes.
 
 ## Objetivo
@@ -31,7 +31,7 @@ Fonte: apresentação do desafio, páginas 2–5 e 7. Base fictícia de 50–100
 - [x] Manifest raiz e cinco workspaces reconhecidas via `npm pkg get name --workspaces`.
 - [x] Primeiro commit e push relatados pelo desenvolvedor.
 - [x] Node, npm, Git, psql e TypeScript verificados.
-- [ ] Configuração base centralizada em application/config; proposta atualizada em 2A.4, validação pendente.
+- [x] Configuração base centralizada em application/config; build da database confirmado pelo desenvolvedor em 03/12/2026.
 - [ ] Confirmar presença do `seraphim.webp` em `frontend/recursos/imagens/logos/` no repositório atual.
 - [ ] Confirmar `.gitignore`, proteção de `.env`, lockfile e handoff versionado no repositório atual.
 - [ ] Incorporar e revisar ADR0, ADR1 e ADR2.
