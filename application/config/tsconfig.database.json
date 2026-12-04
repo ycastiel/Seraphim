@@ -1,20 +1,28 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "rootDir": "../../database",
-    "outDir": "../../database/dist",
-    "noEmit": false,
-    "declaration": true,
-    "sourceMap": true
+      "rootDir": "../../database",
+      "outDir": "../../database/dist",
+      "noEmit": false,
+      "noEmitOnError": true,
+      "declaration": true,
+      "sourceMap": true,
+      "paths": {
+          "@seraphim/database": [
+              "../../database/prisma/client/Client.ts"
+          ]
+      }
   },
   "include": [
-    "../../database/config/**/*.ts",
-    "../../database/prisma/client/**/*.ts",
-    "../../database/prisma/generated/**/*.ts"
+      "../../database/config/**/*.ts",
+      "../../database/prisma/client/**/*.ts",
+      "../../database/prisma/generated/**/*.ts",
+      "../../database/prisma/seeds/**/*.ts",
+      "../../database/tests/**/*.ts"
   ],
   "exclude": [
-    "../../database/dist",
-    "../../node_modules",
-    "../../database/node_modules"
+      "../../database/dist",
+      "../../node_modules",
+      "../../database/node_modules"
   ]
 }
