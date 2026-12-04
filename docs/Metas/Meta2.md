@@ -1,7 +1,7 @@
 # Meta 2 — Database e integração
 
-**Atualização:** 03/12/2026  
-**Estado:** em andamento.
+**Atualização:** 04/12/2026  
+**Estado:** Meta 2A tecnicamente validada; fechamento documental aguardando commit. 2B–2D pendentes.
 
 ## Objetivo
 Configurar persistência relacional, validar integridade e integrar a base oficial quando disponível. Ver [ADR2](../ADR/ADR2.md).
@@ -12,9 +12,9 @@ Configurar persistência relacional, validar integridade e integrar a base ofici
 - [x] 2A.3 — Configurar Prisma, TypeScript, ambiente e exports; validação e build confirmados pelo desenvolvedor.
 - [x] 2A.4 — Primeiro schema físico de Usuario e Sessao revisado e validado.
 - [x] 2A.5 — Gerar, revisar e aplicar `init_entidades_estruturais`; geração, status e build relatados como bem-sucedidos.
-- [ ] 2A.6 — Seeds fictícias.
-- [ ] 2A.7 — Testes de conexão, build e integridade.
-- [ ] 2A.8 — Documentação, handoff e commit.
+- [x] 2A.6 — Seeds fictícias e ambientes isolados.
+- [x] 2A.7 — Testes de conexão, build, integridade e reset.
+- [ ] 2A.8 — Documentação e handoff atualizados nesta revisão; commit/push de código confirmado, commit documental ainda a confirmar.
 
 ## Evidências de 2A.2
 `npm ls --depth=0` e `npm ls --depth=0 --workspace @seraphim/database` confirmaram os pacotes. `prisma -v`: CLI e client 7.10.1; `tsc --version`: 5.9.3; `pg_isready -h localhost -p 5432`: accepting connections. Não comprova login, existência do banco específico ou schema válido.
@@ -44,7 +44,7 @@ npm run typecheck -w @seraphim/database
 npm run build -w @seraphim/database
 ```
 
-Registrar logs como evidência; conexão e integridade funcional permanecem na etapa 2A.7.
+Registrar logs como evidência; conexão e integridade funcional confirmadas em 04/12/2026.
 
 ## Etapas seguintes
 - [ ] 2B — Consolidação do modelo operacional e migration `init_entidades_operacionais` (bloqueado).
@@ -53,26 +53,39 @@ Registrar logs como evidência; conexão e integridade funcional permanecem na e
 
 A numeração 2A.4–2A.8 absorve a antiga etapa estrutural 2B do handoff 0.1. Aguardam-se fonte oficial e regras de IA. Não utilizar dados reais.
 
-## Checkpoint — centralização dos scripts (03/12/2026)
+## 2A.6–2A.7 — Seeds, integridade e isolamento
 
-- [x] SQL da migration estrutural gerado e revisado estaticamente.
-- [x] Aplicar migration, conferir status, gerar client, executar typecheck e build (confirmação do desenvolvedor).
-- [x] Validar fluxo de scripts delegados e geração no ambiente local (confirmação do desenvolvedor).
-- [ ] Implementar e validar `database/prisma/seeds/seedDemo.ts` na Meta 2A.6.
-- [ ] Testar reset/seed apenas em banco local descartável, após a seed estar pronta.
+- [x] Instalar Argon2 e configurar senha demo local (12–128 caracteres; mínimo 12 após trim).
+- [x] Consolidar configuração Prisma, seed e TSConfig da database.
+- [x] Preparar `Seraphim_test` automaticamente com migrations existentes e dados demo.
+- [x] Confirmar oito testes de integridade e rollback dos casos de escrita temporária.
+- [x] Validar reset descartável do desenvolvimento, status e nova execução da suite.
+- [ ] Conferir no repositório `.env.example` com DATABASE_URL, DATABASE_URL_TEST e SERAPHIM_DEMO_SENHA sem valores secretos; conferir artefatos ignorados e commit documental.
 
-A workspace database concentra os comandos; a raiz delega via npm workspaces. `prisma:migrate` executa migrate dev e geração; `prisma:migrate:prod` executa deploy e geração; `prisma:validate` valida e formata; `prisma:migrate:create` gera apenas o SQL. `prisma:reset` verifica ambiente e existência de seed antes de resetar, reaplica o histórico existente pelo próprio reset, gera client e executa seed demo. Não cria migrations novas durante reset. A proteção local pressupõe banco `seraphim_dev`, schema `public` e não substitui a conferência manual do destino. Não usar em produção. A seed foi preparada na revisão 0.5; conferir a configuração e os testes antes de utilizar reset.
+A seed cria duas contas fictícias, sem sessões, com Argon2id m=19456 KiB, t=2, p=1; preserva ID, senha, estado e timestamps existentes. A suite usa `node:test` + `tsx`. A configuração única `application/config/tsconfig.database.json` compila e verifica client, seeds e testes, e emite em `database/dist`; `--noEmit` é usado para typecheck. Arquivos auxiliares de ambiente/seed, configuração Prisma de testes e TSConfig separado de scripts foram eliminados pela refatoração. A tipagem de transação é exportada pela workspace. Ver ADR2.
 
-## 2A.6–2A.7 — Seeds e integridade estrutural (revisão 0.5)
+### Evidências de 04/12/2026
 
-- [ ] Instalar `argon2` como devDependency na database (`npm install -D -E argon2 -w @seraphim/database`), preservar lockfile.
-- [ ] Configurar `SERAPHIM_DEMO_SENHA` exclusivamente no `.env` (12 a 128 caracteres; pelo menos 12 após trim); adicionar somente chave vazia ao `.env.example`.
-- [ ] Executar `npm run prisma:seed:demo` duas vezes e `npm run test:database`.
-- [ ] Confirmar oito testes de integridade e ausência de resíduos de escrita.
-- [ ] Opcional: validar reset em banco local descartável após conferência de destino e perda de dados; repetir status e testes.
+| Comando | Resultado relatado pelo desenvolvedor |
+|---|---|
+| `npm run typecheck:database` / `npm run build:database` | Aprovados na validação anterior |
+| `npm run prisma:reset` | Banco `Seraphim`, schema `public`; migration `20261203145644_init_entidades_estruturais` reaplicada, geração, build e seed concluídos |
+| `npm run prisma:status` | Uma migration encontrada; schema atualizado |
+| `npm run test:database` | `Seraphim_test`, schema `public`; sem migrations pendentes; geração e build concluídos |
 
-A seed cria duas contas fictícias, `ativo@seraphim.example` e `inativo@seraphim.example`, sem sessões. Argon2id com salt aleatório fornecido pela biblioteca; m=19456 KiB, t=2, p=1. Repetir não altera ID, senha, estado ou timestamps das contas existentes; mudar a variável não altera senhas já persistidas. Usar reset apenas se a perda de todos os dados locais for aceitável, ou futuro fluxo explícito de gestão de credenciais. Não utilizar dados reais.
+Última execução de testes: 8 aprovados, 0 falhas, 0 ignorados/cancelados/todo; 977,9175 ms. Casos:
 
-Testes com `node:test` via tsx, contra o banco local dedicado, usando o export compilado da workspace. Verificam conexão/identidade, seed, idempotência, UUID/defaults/relação 1:N, duplicidade de email e hash, FK e cascata. Escritas de teste usam transações revertidas; não executar em banco compartilhado. A suite espera contas demo no estado inicial e senha configurada correspondente. Não testa autenticação, expiração ou autorização ainda.
+1. Conexão e identidade do banco de testes.
+2. Contas fictícias, estados e hashes Argon2id.
+3. Idempotência de seed (IDs, hashes e estados).
+4. Criação de usuário/sessão, UUID, defaults e relação 1:N.
+5. Email duplicado (P2002).
+6. Hash de refresh token duplicado (P2002).
+7. Sessão órfã (P2003).
+8. Exclusão em cascata.
 
-Configuração de testes/seeds central em `application/config/tsconfig.database.scripts.json`; build principal não emite scripts administrativos. Novo comando raiz `test:database` delega `test:integridade` na database. Validação estática do pacote feita fora do ambiente do desenvolvedor; instalação Argon2, typecheck scripts, execução, reset e resultados dos testes aguardam confirmação local.
+Reset e suite geram o mesmo Client de forma independente. Os logs confirmam destinos distintos. Os resultados não demonstram autenticação, permissões ou regras operacionais. Evidências são os logs enviados pelo desenvolvedor, não execução independente neste ambiente. Commit de código e push confirmados em conversa; hash e árvore atual não inspecionados.
+
+## Próxima ação
+
+Finalizar commit documental de 2A.8 e avançar a fundação HTTP (Meta 3A), dentro da autorização de preparação. Aguardar o documento norteador e dados para 2B–2C, sem inventar regras.

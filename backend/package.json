@@ -1,6 +1,12 @@
 {
-    "name":  "@seraphim/backend",
-    "version":  "0.1.0",
-    "private":  true,
-    "type":  "module"
+    "name": "@seraphim/backend",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "express": "5.3.0"
+    },
+    "devDependencies": {
+        "@types/express": "5.0.6"
+    }
 }

@@ -12,6 +12,7 @@
   ],
 
   "scripts": {
+    "dev": "npm run dev -w @seraphim/application",
     "prisma:validate": "npm run prisma:validate -w @seraphim/database --",
     "prisma:format": "npm run prisma:format -w @seraphim/database --",
     "prisma:generate": "npm run prisma:generate -w @seraphim/database --",
