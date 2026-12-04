@@ -11,14 +11,14 @@ O protótipo deve processar poucos registros, tratar falhas de qualidade, consul
 |---|---|---|---|
 | TypeScript 5.9.3 / Node.js 24.18.0 | Linguagem e runtime | JavaScript sem tipos, Python ou Java; uma linguagem tipada compartilhada reduz duplicação e ambientes | Instalado |
 | npm 11.16.0 / workspaces | Dependências e organização | pnpm, Yarn, repositórios separados; familiaridade e lockfile único | Verificado |
-| Express | API HTTP e middleware | Fastify, NestJS; API simples sem framework mais prescritivo | Planejado |
-| PostgreSQL / Prisma 7.10.1 | Persistência relacional e acesso tipado | SQLite, SQL direto, outros ORMs; detalhes no ADR2 | Pacotes instalados; conexão específica pendente |
+| Express | API HTTP e middleware | Fastify, NestJS; API simples sem framework mais prescritivo | Express 5 proposto para Meta 3A.1; instalação pendente |
+| PostgreSQL / Prisma 7.10.1 | Persistência relacional e acesso tipado | SQLite, SQL direto, outros ORMs; detalhes no ADR2 | Instalado; conexão, migration, reset e oito testes confirmados |
 | React + Vite | Interface e build | Vue, Svelte, HTML renderizado pelo servidor; familiaridade e interação de filtros/gráficos | Planejado |
 | Zod | Validação de entradas/contratos | Validação manual, Joi; regras declarativas e integração com TS | Proposto |
 | Recharts | Gráficos | Chart.js, ECharts; composição integrada ao React | Proposto |
 | Motion / CSS | Animações acessíveis | CSS sozinho, outras bibliotecas; começar com CSS e adicionar Motion se útil | Proposto |
 | node-cron | Agendamento interno, se necessário | Cron do sistema, fila dedicada; menor complexidade inicial | Proposto |
-| Vitest / Supertest | Testes unitários e HTTP | node:test, Jest; decidir conforme integração e cobertura | Proposto |
+| Vitest / Supertest | Testes unitários e HTTP | node:test, Jest; decidir conforme integração e cobertura | Database usa node:test + tsx; HTTP ainda pendente |
 | Git / GitHub | Versionamento | Outros serviços Git; fluxo conhecido | Commit e push relatados |
 
 ## Integração entre as tecnologias

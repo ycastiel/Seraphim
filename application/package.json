@@ -1,6 +1,17 @@
 {
-    "name":  "@seraphim/application",
-    "version":  "0.1.0",
-    "private":  true,
-    "type":  "module"
+    "name": "@seraphim/application",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+
+    "scripts": {
+    "dev": "node --env-file-if-exists=../.env --import tsx --watch start/Main.ts"
+    },
+
+    "dependencies": {
+        "express": "5.3.0"
+    },
+    "devDependencies": {
+        "@types/express": "5.0.6"
+    }
 }

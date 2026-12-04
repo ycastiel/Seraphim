@@ -1,7 +1,7 @@
 # ADR 002 — Banco de dados, ORM e modelagem relacional
 
 **Data:** 01/12/2026  
-**Status:** PostgreSQL e Prisma aceitos; primeiro schema estrutural aplicado segundo confirmação do desenvolvedor; modelagem operacional pendente.
+**Status:** PostgreSQL e Prisma aceitos; fundação estrutural validada em 04/12/2026, incluindo seed, reset e 8 testes; modelagem operacional pendente.
 
 ## Contexto
 A apresentação do desafio prevê 50–100 registros fictícios com falhas propositais. Esse volume não exige infraestrutura de banco de dados de alta capacidade. Dados reais e uso em produção estão fora do exercício.
@@ -23,7 +23,7 @@ Prisma ORM 7.10.1, com CLI, client e adaptador na mesma versão. Alternativas: S
 - `database/prisma/prisma.config.ts`: configuração explícita da CLI, schema, migrations e URL.
 - `database/prisma/generated/`: client gerado (não versionado).
 - `database/prisma/client/Client.ts`: instância central do Prisma Client com adaptador pg.
-- `database/config/Index.ts`: leitura e validação da URL no runtime.
+- `database/config/Index.ts`: leitura da URL de runtime e proteção de destinos locais de desenvolvimento/teste.
 - `database/prisma/seeds/`: seeds exclusivamente fictícias.
 
 ## Primeiro modelo físico estrutural
@@ -53,13 +53,20 @@ Validar schema, gerar migration com `--create-only`, revisar SQL, aplicar, gerar
 Positivas: expansão futura, utilização concorrente, persistência centralizada e acesso tipado. Negativas: necessidade de servidor, credenciais, gestão de conexões e maior complexidade de distribuição. A decisão não autoriza uso em produção.
 
 ## Evidências e referências
-Instalação alinhada e `pg_isready` confirmados pelos logs de 01/12/2026. Schema, aplicação da migration, geração, status, typecheck e build confirmados pelo desenvolvedor em 03/12/2026; testes funcionais pendentes.
+Instalação alinhada e `pg_isready` confirmados pelos logs de 01/12/2026. Schema, aplicação da migration, geração, status, typecheck e build confirmados pelo desenvolvedor em 03/12/2026; testes funcionais confirmados em 04/12/2026 (8/8).
 - https://www.prisma.io/docs/orm/v7/reference/prisma-config-reference
 - https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/introduction
 - https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators
 
-## Complemento — Seeds e verificação da integridade (03/12/2026)
+## Isolamento dos ambientes e simplificação (04/12/2026)
 
-A seed demonstrativa é restrita ao banco local `seraphim_dev`, sem dados reais. Contas fictícias com Argon2id (19 MiB, duas iterações, paralelismo 1; referência OWASP abaixo), senha configurável fora do Git, sem sessões artificiais. A biblioteca `argon2` é dependência de desenvolvimento da database; sua instalação e validação estão pendentes. A seed preserva contas existentes e não substitui o futuro serviço de autenticação. Testes estruturais usam o export público da database e transações revertidas; detalhes e evidências em [Meta2](../Metas/Meta2.md).
+- `DATABASE_URL`: desenvolvimento local (`Seraphim`); `DATABASE_URL_TEST`: testes locais (`Seraphim_test`). A URL de teste nunca faz fallback para a de desenvolvimento. A proteção de operações demo/teste exige PostgreSQL local, nome de banco previsto, schema public e ambiente não production; não substitui a conferência de destino.
+- Um único schema, histórico de migrations, Client e `prisma.config.ts`. Os scripts npm `prisma:migrate:test` e `prisma:status:test` selecionam a URL de testes pelo evento de lifecycle; o teste seleciona a URL antes de importar o Client público e verifica `current_database()` e `current_schema()` antes de semear.
+- `migrate deploy` aplica as migrations existentes no banco de testes; não cria migrations novas nem detecta automaticamente drift. A migration aplicada é `20261203145644_init_entidades_estruturais`. Reset de desenvolvimento reaplica o histórico e semeia dados fictícios; não executar com dados a preservar.
+- `seedDemo.ts` reúne dados fictícios, hashing, validação administrativa e execução; `config/Index.ts` reúne as proteções de URL. Contas `ativo@seraphim.example` e `inativo@seraphim.example`, sem sessões artificiais, senhas Argon2id (19 MiB, duas iterações, paralelismo 1, salt aleatório). `argon2` permanece dependência de desenvolvimento até uso em runtime. A senha demo permanece fora do Git; reexecuções preservam contas existentes.
+- O tipo `Transacao` é inferido a partir do Client centralizado e exportado pela workspace. O TSConfig unificado evita duplicação entre código, seeds e testes; também emite scripts administrativos e testes em dist. A aplicação não deve executá-los no startup.
+- `test:database` prepara migrations, gera Client, compila e roda `node:test` via tsx. O reset e os testes regeneram o mesmo Client independentemente, não dois clients diferentes. Escritas temporárias de testes são revertidas. Não testa login ou autorização.
+
+A execução local relatada em 04/12/2026 confirmou reset de `Seraphim`, status atualizado, migrations de `Seraphim_test` sem pendências, seed e oito testes aprovados (977,9175 ms no último log). Commit de código e push confirmados pelo desenvolvedor; hash não inspecionado. Ver [Meta2](../Metas/Meta2.md).
 
 - https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
