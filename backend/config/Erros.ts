@@ -1,5 +1,14 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 
+export type OrigemEntrada = "corpo" | "consulta" | "parametros";
+
+export class ErroValidacao extends Error {
+    constructor(public readonly origem: OrigemEntrada) {
+        super("Os dados da requisição são inválidos.");
+        this.name = "ErroValidacao";
+    }
+}
+
 export const rotaNaoEncontrada: RequestHandler = (_req, res) => {
     res.set("Cache-Control", "no-store");
 
@@ -15,6 +24,20 @@ export const rotaNaoEncontrada: RequestHandler = (_req, res) => {
 export const tratarErro: ErrorRequestHandler = (erro: unknown, _req, res, next) => {
     if (res.headersSent) {
         next(erro);
+        return;
+    }
+
+    res.set("Cache-Control", "no-store");
+
+    if (erro instanceof ErroValidacao) {
+        res.status(400).json({
+            status: "erro",
+            erro: {
+                codigo: "ENTRADA_INVALIDA",
+                mensagem: erro.message,
+                origem: erro.origem
+            }
+        });
         return;
     }
 
@@ -54,11 +77,8 @@ export const tratarErro: ErrorRequestHandler = (erro: unknown, _req, res, next) 
     }
 
     if (status === 500) {
-        // Não registrar informações sensíveis da requisição.
         console.error("Falha interna ao processar uma requisição da API.");
     }
-
-    res.set("Cache-Control", "no-store");
 
     res.status(status).json({
         status: "erro",

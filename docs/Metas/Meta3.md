@@ -1,13 +1,13 @@
 # Meta 3 — Backend e regras
 
 **Atualização:** 04/12/2026  
-**Estado:** 3A.1 e 3A.2 validadas funcionalmente; 3A.3 preparada, validação local pendente. 3B–3D dependem de insumos oficiais.
+**Estado:** 3A.1 e 3A.2 validadas funcionalmente; 3A.3 resposta de erro confirmada pelo desenvolvedor; 3A.4 preparada, validação local pendente. 3B–3D dependem de insumos oficiais.
 
 ## 3A — Fundação HTTP
 
 - [x] 3A.1 — Express, inicialização e primeira rota HTTP. HTTP 200 em /api/saude, 404 na raiz e encerramento confirmados. Typecheck integrado permanece em 3A.6.
 - [x] 3A.2 — Ambiente, integração com database, saúde da persistência e encerramento controlado. Validação funcional confirmada pelo desenvolvedor; testes automatizados HTTP e typecheck integrado permanecem em 3A.5–3A.6.
-- [ ] 3A.3 — Tratamento central de erros e formato de respostas.
+- [x] 3A.3 — Tratamento central de erros e formato de respostas. Resposta de erro confirmada; regressão completa de status permanece na 3A.5.
 - [ ] 3A.4 — Validação e contratos da API.
 - [ ] 3A.5 — Testes HTTP e integração isolada.
 - [ ] 3A.6 — Build integrado e execução do artefato gerado.
@@ -35,11 +35,19 @@ Subetapas não implicam um arquivo por responsabilidade. Reutilizar a estrutura 
 
 ### 3A.3 — Aceite e decisões provisórias
 
-- `App.ts` concentra parser JSON, rotas, fallback 404 e middleware de erros, todos sob `/api`. Manter a ordem de registro; raiz e futuras rotas de página não são convertidas em erros JSON. Não criar classes de erro ou helpers prematuros.
+- `App.ts` compõe parser JSON, rotas, fallback 404 e middleware de erros, todos sob `/api`; as funções de erro ficam em `backend/config/Erros.ts`, por decisão do desenvolvedor. Manter a ordem de registro; raiz e futuras rotas de página não são convertidas em erros JSON. Não criar hierarquias de erros ou helpers prematuros.
 - Contrato inicial de falhas: `{"status":"erro","erro":{"codigo":"...","mensagem":"..."}}`, com status HTTP apropriado, Cache-Control: no-store e mensagens públicas fixas em português. Preservar contratos existentes de saúde e prontidão (inclusive 503 de monitoramento). Outros contratos e erros de domínio serão definidos conforme a necessidade.
 - JSON limitado a 100 KB, sem descompressão de corpos HTTP nesta fase. Erros conhecidos: 400 JSON_INVALIDO, 404 ROTA_NAO_ENCONTRADA, 413 CORPO_MUITO_GRANDE, 415 CODIFICACAO_NAO_SUPORTADA, demais 4xx reconhecidos REQUISICAO_INVALIDA, e falhas inesperadas 500 ERRO_INTERNO. Não expor stack, corpo, credenciais nem mensagens originais. Log genérico para 500; estratégia de observabilidade será revisada quando houver necessidade. Se os cabeçalhos já foram enviados, delegar ao Express.
 - Express 5 encaminha rejeições de handlers assíncronos ao middleware. Nenhuma dependência nova; nenhuma mudança em Main.ts, database ou IndexRoutes.ts. Verificar versão instalada do Express/body-parser e atualizações de segurança antes de exposição externa.
-- Validação local pendente: saúde/prontidão preservadas, 404 JSON sob /api, 404 original na raiz, 400 JSON inválido, 413 corpo excedente, 415 codificação recusada, 500 sanitizado (rota temporária local removida imediatamente ou teste isolado em 3A.5). Não manter endpoints de diagnóstico que forçam falhas na aplicação.
+- Resposta de erro confirmada pelo desenvolvedor após mover o tratamento para Erros.ts. Não há evidência individual de todos os cenários; verificar na 3A.5: saúde/prontidão preservadas, 404 JSON sob /api, 404 original na raiz, 400 JSON inválido, 413 corpo excedente, 415 codificação recusada, 500 sanitizado (rota temporária local removida imediatamente ou teste isolado em 3A.5). Não manter endpoints de diagnóstico que forçam falhas na aplicação.
+
+### 3A.4 — Aceite e decisões provisórias
+
+- Zod 4 no workspace backend, conforme tecnologia proposta no ADR1; fixar versão resolvida e lockfile com `npm install -E zod@4 -w @seraphim/backend`. Não instalar em application/shared enquanto não houver consumo direto.
+- `backend/validators/Validar.ts` exporta `validarEntrada(schema, entrada, origem)`, usando safeParse síncrono e retornando `z.output<T>`. Não mutar req.body, req.query ou req.params. Para refinamentos assíncronos, definir variante apenas quando necessária. Schemas e regras de negócio ainda aguardam uso concreto; usar objetos estritos quando chaves desconhecidas devem ser recusadas e conversões explícitas de query.
+- `backend/config/Erros.ts` define ErroValidacao, com origem fechada (`corpo`, `consulta`, `parametros`). HTTP 400 com `status: erro`, `erro.codigo: ENTRADA_INVALIDA`, `erro.mensagem` pública fixa e `erro.origem`. Não divulgar mensagens, paths arbitrários ou valores do Zod; detalhes por campo serão definidos quando existirem formulários reais. Erro Zod interno não encapsulado continua sendo 500. Sem classes genéricas ou contratos em shared prematuros; contratos anteriores preservados. App.ts, Main.ts e IndexRoutes.ts não mudam.
+- `backend/tests/Validacao.test.ts` inclui quatro testes (normalização, entradas inválidas, query/params, HTTP isolado). Executar na raiz `node --import tsx --test backend/tests/Validacao.test.ts`. As rotas de teste existem somente no fixture local com porta efêmera; nenhum acesso ao banco ou migration. Registrar evidência após execução; uma linha de log genérico 500 é esperada. Regressão HTTP completa e build/typecheck integrado seguem na 3A.5–3A.6.
+- Validação da entrega: sintaxe/transpilação local e integridade do ZIP; acesso ao registro npm indisponível neste ambiente, de modo que instalação, typecheck real e testes com Express/Zod ficam pendentes no ambiente do desenvolvedor.
 
 ### Dependências e scripts
 
