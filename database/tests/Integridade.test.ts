@@ -3,12 +3,10 @@ import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import * as argon2 from "argon2";
 import type { Transacao } from "@seraphim/database";
-import { gerarHashDemo, obterSenhaDemo, semearDemo, usuariosDemo } from "../prisma/seeds/DadosDemo.js";
-
-import { verificarAmbiente } from "../prisma/seeds/AmbienteDemo.mjs";
+import { gerarHashDemo, obterSenhaDemo, prepararAmbiente, semearDemo, usuariosDemo } from "../prisma/seeds/seedDemo.js";
 
 // Seleciona explicitamente a URL de testes antes de instanciar o Client.
-const ambiente = await verificarAmbiente("teste");
+const ambiente = prepararAmbiente("teste");
 process.env.DATABASE_URL = ambiente.url;
 const { prisma } = await import("@seraphim/database");
 const senha = obterSenhaDemo();
@@ -69,6 +67,17 @@ async function verificarIdentidadeBanco() {
 before(async () => {
     // Não realizar nenhuma escrita antes de conferir o destino real da conexão.
     await verificarIdentidadeBanco();
+
+    const tabelas = await prisma.$queryRaw<{ usuario: boolean; sessao: boolean }[]>`
+        SELECT
+            to_regclass('public."Usuario"') IS NOT NULL AS usuario,
+            to_regclass('public."Sessao"') IS NOT NULL AS sessao
+    `;
+
+    assert.ok(
+        tabelas[0]?.usuario && tabelas[0]?.sessao,
+        "Tabelas Usuario ou Sessao ausentes no banco de testes. Confira npm run prisma:migrate:test e as migrations locais."
+    );
 
     await prisma.$transaction(async (tx) => {
         await semearDemo(tx, senha);

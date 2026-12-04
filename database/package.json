@@ -19,15 +19,17 @@
     "prisma:migrate:create": "prisma migrate dev --config prisma/prisma.config.ts --create-only",
     "prisma:migrate:prod": "prisma migrate deploy --config prisma/prisma.config.ts",
     "postprisma:migrate:prod": "npm run prisma:generate",
+    "prisma:migrate:test": "prisma migrate deploy --config prisma/prisma.config.ts",
     "prisma:status": "prisma migrate status --config prisma/prisma.config.ts",
+    "prisma:status:test": "prisma migrate status --config prisma/prisma.config.ts",
     "prisma:studio": "prisma studio --config prisma/prisma.config.ts",
-    "prisma:reset": "node prisma/seeds/VerificarAmbiente.mjs && prisma migrate reset --config prisma/prisma.config.ts --force && npm run prisma:generate && npm run prisma:seed:demo",
-    "prisma:seed:demo": "tsx prisma/seeds/seedDemo.ts",
+    "prisma:reset": "tsx prisma/seeds/seedDemo.ts --verificar && prisma migrate reset --config prisma/prisma.config.ts --force && npm run prisma:generate && npm run prisma:seed:demo",
+    "prisma:seed:demo": "npm run build && tsx prisma/seeds/seedDemo.ts",
     "typecheck": "tsc -p ../application/config/tsconfig.database.json --noEmit",
     "build": "tsc -p ../application/config/tsconfig.database.json",
-    "typecheck:scripts": "tsc -p ../application/config/tsconfig.database.scripts.json --noEmit",
-    "test:integridade": "npm run build && npm run typecheck:scripts && tsx --test tests/Integridade.test.ts"
-  },
+    "test:integridade": "npm run prisma:migrate:test && npm run prisma:generate && npm run build && tsx --test tests/Integridade.test.ts"
+},
+  
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
