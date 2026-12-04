@@ -70,3 +70,6 @@ Instalação alinhada e `pg_isready` confirmados pelos logs de 01/12/2026. Schem
 A execução local relatada em 04/12/2026 confirmou reset de `Seraphim`, status atualizado, migrations de `Seraphim_test` sem pendências, seed e oito testes aprovados (977,9175 ms no último log). Commit de código e push confirmados pelo desenvolvedor; hash não inspecionado. Ver [Meta2](../Metas/Meta2.md).
 
 - https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+
+## Integração com a fundação HTTP (04/12/2026)
+Client único reaproveitado por application e backend, adaptador pg com `connectionTimeoutMillis: 3000`. A prontidão HTTP executa SELECT 1, com orçamento de resposta de 4 s, sem impor prazo global de execução às futuras consultas. Sondagem não comprova a existência de tabelas nem aplicação de migrations; não cancela a operação pendente. O startup não aplica migrations ou seeds. Encerramento HTTP precede desconexão do Prisma. Regressão de oito testes novamente aprovada conforme confirmação do desenvolvedor na 3A.5–3A.6; ver [ADR3](ADR3.md). Modelo operacional permanece bloqueado. Nenhuma alteração de schema nesta revisão.

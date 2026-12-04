@@ -13,6 +13,13 @@
 
   "scripts": {
     "dev": "npm run dev -w @seraphim/application",
+    "typecheck:application": "npm run typecheck -w @seraphim/application",
+    "build": "npm run build -w @seraphim/application",
+    "start": "npm run start -w @seraphim/application",
+    "test:backend": "npm run test:http -w @seraphim/application",
+    "build:database": "npm run build -w @seraphim/database",
+    "typecheck:database": "npm run typecheck -w @seraphim/database",
+    "test:database": "npm run test:integridade -w @seraphim/database",
     "prisma:validate": "npm run prisma:validate -w @seraphim/database --",
     "prisma:format": "npm run prisma:format -w @seraphim/database --",
     "prisma:generate": "npm run prisma:generate -w @seraphim/database --",
@@ -24,10 +31,7 @@
     "prisma:seed:demo": "npm run prisma:seed:demo -w @seraphim/database --",
     "prisma:status": "npm run prisma:status -w @seraphim/database --",
     "prisma:status:test": "npm run prisma:status:test -w @seraphim/database --",
-    "prisma:studio": "npm run prisma:studio -w @seraphim/database --",
-    "build:database": "npm run build -w @seraphim/database",
-    "typecheck:database": "npm run typecheck -w @seraphim/database",
-    "test:database": "npm run test:integridade -w @seraphim/database"
+    "prisma:studio": "npm run prisma:studio -w @seraphim/database --"
 },
 
   "devDependencies": {
