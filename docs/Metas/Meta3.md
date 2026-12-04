@@ -1,12 +1,12 @@
 # Meta 3 — Backend e regras
 
 **Atualização:** 04/12/2026  
-**Estado:** 3A.1 preparada; validação local pendente. 3B–3D dependem de insumos oficiais.
+**Estado:** 3A.1 e 3A.2 validadas funcionalmente; 3A.3 preparada, validação local pendente. 3B–3D dependem de insumos oficiais.
 
 ## 3A — Fundação HTTP
 
-- [ ] 3A.1 — Express, inicialização e primeira rota HTTP. Arquivos preparados; instalar dependências e validar.
-- [ ] 3A.2 — Ambiente, integração com database, saúde da persistência e encerramento controlado.
+- [x] 3A.1 — Express, inicialização e primeira rota HTTP. HTTP 200 em /api/saude, 404 na raiz e encerramento confirmados. Typecheck integrado permanece em 3A.6.
+- [x] 3A.2 — Ambiente, integração com database, saúde da persistência e encerramento controlado. Validação funcional confirmada pelo desenvolvedor; testes automatizados HTTP e typecheck integrado permanecem em 3A.5–3A.6.
 - [ ] 3A.3 — Tratamento central de erros e formato de respostas.
 - [ ] 3A.4 — Validação e contratos da API.
 - [ ] 3A.5 — Testes HTTP e integração isolada.
@@ -22,6 +22,24 @@ Subetapas não implicam um arquivo por responsabilidade. Reutilizar a estrutura 
 - `GET /api/saude` retorna HTTP 200, `{"status":"ok","aplicacao":"Seraphim"}`; não consulta o banco e não demonstra prontidão das dependências. Desconhecidas recebem o 404 padrão do Express até 3A.3.
 - Conferir typecheck, inicialização local, resposta 200, rota inexistente 404 e interrupção via Ctrl+C. Não marcar concluído só por receber o patch. Build integrado ainda não implementado.
 - Sem alterações de schema, migrations, seed, autenticação ou dados operacionais.
+
+### 3A.2 — Aceite e decisões provisórias
+
+- `Main.ts` valida PORT e a estrutura de DATABASE_URL antes de importar o Client público; configuração inválida encerra com código 1, sem exibir a URL. O Node continua carregando o .env da raiz pelo script dev. Sem fallback para DATABASE_URL_TEST. Banco indisponível não impede o HTTP de iniciar.
+- `IndexRoutes.ts` mantém `/api/saude` independente da persistência; `/api/prontidao` executa SELECT 1 pelo mesmo Client e responde 200 (`status: ok`, `banco: ok`) ou 503 (`status: indisponivel`, `banco: indisponivel`), sem credenciais ou detalhes internos; ambas as rotas usam Cache-Control: no-store. A sondagem não confirma migrations, tabelas ou regras de negócio.
+- `Client.ts` mantém o singleton e Transacao; timeout de conexão do adaptador pg de 3000 ms. Limite da resposta de prontidão de 4000 ms; consultas simultâneas compartilham uma consulta pendente, sem cache de resultado. O limite HTTP não cancela a consulta subjacente; se ela ficar presa, novas sondagens continuam indisponíveis até a consulta terminar ou o processo reiniciar. Rever limites de consultas operacionais quando houver cargas reais.
+- SIGINT/SIGTERM: interromper novas conexões HTTP, aguardar requisições em curso, desconectar Prisma uma vez, terminar normalmente; falhas e limite total de 10 s resultam em código 1 (saída forçada apenas como último recurso). Testar diretamente sem watch quando necessário no Windows.
+- Declarar @seraphim/database nas dependências de application e backend; construir database antes de executar a aplicação. Não alterar schema, migrations, seed, App.ts ou a configuração TypeScript. Typecheck/build integrado do backend ainda faz parte de 3A.6.
+- Validação: desenvolvedor informou que apenas o encerramento não funcionava inicialmente; em execução direta o SIGINT foi recebido, mas uma tentativa atingiu 10 s. Após acrescentar logs ao Main.ts, nova execução confirmou encerramento HTTP, desconexão Prisma e retorno ao terminal. Causa do timeout anterior não comprovada. Preservar teste automatizado de saúde/prontidão, recuperação e configuração inválida na etapa de testes; não há logs individuais de todos esses cenários. Nenhuma migração ou seed no startup.
+- ADR de fundação HTTP será consolidado na revisão 3A.7, registrando decisões e evidências acumuladas, sem marcar 3A.2 concluída por envio de código.
+
+### 3A.3 — Aceite e decisões provisórias
+
+- `App.ts` concentra parser JSON, rotas, fallback 404 e middleware de erros, todos sob `/api`. Manter a ordem de registro; raiz e futuras rotas de página não são convertidas em erros JSON. Não criar classes de erro ou helpers prematuros.
+- Contrato inicial de falhas: `{"status":"erro","erro":{"codigo":"...","mensagem":"..."}}`, com status HTTP apropriado, Cache-Control: no-store e mensagens públicas fixas em português. Preservar contratos existentes de saúde e prontidão (inclusive 503 de monitoramento). Outros contratos e erros de domínio serão definidos conforme a necessidade.
+- JSON limitado a 100 KB, sem descompressão de corpos HTTP nesta fase. Erros conhecidos: 400 JSON_INVALIDO, 404 ROTA_NAO_ENCONTRADA, 413 CORPO_MUITO_GRANDE, 415 CODIFICACAO_NAO_SUPORTADA, demais 4xx reconhecidos REQUISICAO_INVALIDA, e falhas inesperadas 500 ERRO_INTERNO. Não expor stack, corpo, credenciais nem mensagens originais. Log genérico para 500; estratégia de observabilidade será revisada quando houver necessidade. Se os cabeçalhos já foram enviados, delegar ao Express.
+- Express 5 encaminha rejeições de handlers assíncronos ao middleware. Nenhuma dependência nova; nenhuma mudança em Main.ts, database ou IndexRoutes.ts. Verificar versão instalada do Express/body-parser e atualizações de segurança antes de exposição externa.
+- Validação local pendente: saúde/prontidão preservadas, 404 JSON sob /api, 404 original na raiz, 400 JSON inválido, 413 corpo excedente, 415 codificação recusada, 500 sanitizado (rota temporária local removida imediatamente ou teste isolado em 3A.5). Não manter endpoints de diagnóstico que forçam falhas na aplicação.
 
 ### Dependências e scripts
 
