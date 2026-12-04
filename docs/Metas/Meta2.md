@@ -1,7 +1,7 @@
 # Meta 2 — Database e integração
 
 **Atualização:** 04/12/2026  
-**Estado:** Meta 2A tecnicamente validada; fechamento documental aguardando commit. 2B–2D pendentes.
+**Estado:** Meta 2A tecnicamente validada; documentação revisada na 3A.7, fechamento aguardando conferência e commit documental. 2B–2D pendentes.
 
 ## Objetivo
 Configurar persistência relacional, validar integridade e integrar a base oficial quando disponível. Ver [ADR2](../ADR/ADR2.md).
@@ -73,7 +73,7 @@ A seed cria duas contas fictícias, sem sessões, com Argon2id m=19456 KiB, t=2,
 | `npm run prisma:status` | Uma migration encontrada; schema atualizado |
 | `npm run test:database` | `Seraphim_test`, schema `public`; sem migrations pendentes; geração e build concluídos |
 
-Última execução de testes: 8 aprovados, 0 falhas, 0 ignorados/cancelados/todo; 977,9175 ms. Casos:
+Execução com log detalhado após reset: 8 aprovados, 0 falhas, 0 ignorados/cancelados/todo; 977,9175 ms. Casos:
 
 1. Conexão e identidade do banco de testes.
 2. Contas fictícias, estados e hashes Argon2id.
@@ -88,4 +88,4 @@ Reset e suite geram o mesmo Client de forma independente. Os logs confirmam dest
 
 ## Próxima ação
 
-Finalizar commit documental de 2A.8 e avançar a fundação HTTP (Meta 3A), dentro da autorização de preparação. Aguardar o documento norteador e dados para 2B–2C, sem inventar regras.
+Finalizar 2A.8 em conjunto com a revisão documental da 3A.7. Fundação HTTP já validada (ver Meta3); regressão de 8 testes de database novamente aprovada pelo desenvolvedor na 3A.5–3A.6, sem nova duração informada. Aguardar o documento norteador e dados para 2B–2C, sem inventar regras.

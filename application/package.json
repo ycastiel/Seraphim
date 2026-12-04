@@ -6,8 +6,13 @@
     
     "scripts": {
     "predev": "npm run build -w @seraphim/database",
-    "dev": "node --env-file-if-exists=../.env --import tsx --watch start/Main.ts"
+    "dev": "node --env-file-if-exists=../.env --import tsx --watch start/Main.ts",
+    "typecheck": "tsc -p config/tsconfig.application.json --noEmit",
+    "build": "npm run prisma:generate -w @seraphim/database && npm run build -w @seraphim/database && node start/build.mjs",
+    "start": "node --env-file-if-exists=../.env dist/application/start/Main.js",
+    "test:http": "npm run build && node --env-file-if-exists=../.env --test dist/backend/tests/Validacao.test.js dist/backend/tests/Http.test.js dist/backend/tests/Prontidao.test.js"
 },
+
     "dependencies": {
         "@seraphim/database": "0.1.0",
         "express": "5.3.0"
