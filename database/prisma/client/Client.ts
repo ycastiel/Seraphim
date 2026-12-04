@@ -3,7 +3,8 @@ import { obterUrlBanco } from "../../config/Index.js";
 import { PrismaClient } from "../generated/client.js";
 
 const adapter = new PrismaPg({
-    connectionString: obterUrlBanco()
+    connectionString: obterUrlBanco(),
+    connectionTimeoutMillis: 3000
 });
 
 export const prisma = new PrismaClient({ adapter });
