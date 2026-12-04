@@ -1,0 +1,9 @@
+digraph DER {
+ graph [bgcolor="white", rankdir=LR, pad=0.32, nodesep=0.55, ranksep=1.15, fontname="DejaVu Sans", labelloc=t, label="SERAPHIM  |  DER estrutural\nSchema inicial — aplicação pendente", fontsize=18, fontcolor="#06466D"];
+ node [shape=plain, fontname="DejaVu Sans", fontsize=12];
+ edge [color="#0881C8", penwidth=1.6, fontname="DejaVu Sans", fontsize=12, fontcolor="#06466D"];
+ usuario [label=<<TABLE BORDER="1" COLOR="#0881C8" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BGCOLOR="#0881C8" COLSPAN="2"><FONT COLOR="white"><B>Usuario</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD ALIGN="LEFT">id : UUID</TD></TR><TR><TD></TD><TD ALIGN="LEFT">nome : String</TD></TR><TR><TD>UQ</TD><TD ALIGN="LEFT">email : String</TD></TR><TR><TD></TD><TD ALIGN="LEFT">senhaHash : String</TD></TR><TR><TD></TD><TD ALIGN="LEFT">ativo : Boolean</TD></TR><TR><TD></TD><TD ALIGN="LEFT">criadoEm : timestamptz</TD></TR><TR><TD></TD><TD ALIGN="LEFT">atualizadoEm : timestamptz</TD></TR></TABLE>>];
+ sessao [label=<<TABLE BORDER="1" COLOR="#0881C8" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BGCOLOR="#0881C8" COLSPAN="2"><FONT COLOR="white"><B>Sessao</B></FONT></TD></TR><TR><TD>PK</TD><TD ALIGN="LEFT">id : UUID</TD></TR><TR><TD>FK</TD><TD ALIGN="LEFT">usuarioId : UUID</TD></TR><TR><TD>UQ</TD><TD ALIGN="LEFT">refreshTokenHash : String</TD></TR><TR><TD></TD><TD ALIGN="LEFT">criadoEm : timestamptz</TD></TR><TR><TD></TD><TD ALIGN="LEFT">expiraEm : timestamptz</TD></TR><TR><TD></TD><TD ALIGN="LEFT">revogadaEm : timestamptz?</TD></TR></TABLE>>];
+ usuario -> sessao [dir=both, arrowtail=none, arrowhead=none, taillabel="1", headlabel="0..N", label="  possui  ", labeldistance=1.6];
+ graph [labeljust=c];
+}

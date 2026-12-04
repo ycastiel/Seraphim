@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "../../application/start/**/*.ts",
+    "../../backend/**/*.ts",
+    "../../database/**/*.ts",
+    "../../shared/**/*.ts"
+  ],
+  "exclude": [
+    "../../node_modules",
+    "../../**/node_modules",
+    "../../**/dist"
+  ]
+}
